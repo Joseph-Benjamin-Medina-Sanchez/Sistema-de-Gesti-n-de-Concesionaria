@@ -1,0 +1,67 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vehiculos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-vehiculos_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-vehiculos_pass}
+      POSTGRES_DB: ${DB_NAME:-vehiculos_db}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - vehiculos_pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-vehiculos_user} -d ${DB_NAME:-vehiculos_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vehiculos-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-vehiculos_user}
+      DB_PASSWORD: ${DB_PASSWORD:-vehiculos_pass}
+      DB_NAME: ${DB_NAME:-vehiculos_db}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,http://127.0.0.1:8080,http://10.40.87.198:8080}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    networks:
+      - frontend-net
+      - backend-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vehiculos-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - frontend-net
+
+networks:
+  frontend-net:
+    driver: bridge
+  backend-net:
+    driver: bridge
+
+volumes:
+  vehiculos_pgdata:
+    driver: local
