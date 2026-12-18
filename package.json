@@ -1,0 +1,13 @@
+{
+  "name": "gestion-vehiculos-fullstack",
+  "version": "2.0.0",
+  "description": "Aplicación Web Full Stack con API REST en contenedores Docker (Nginx, Node.js/Express y PostgreSQL)",
+  "private": true,
+  "scripts": {
+    "up": "docker compose up -d --build",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f",
+    "ps": "docker compose ps",
+    "reset-db": "docker compose down -v && docker compose up -d --build"
+  }
+}

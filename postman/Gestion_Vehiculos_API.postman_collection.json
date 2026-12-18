@@ -1,0 +1,428 @@
+{
+  "info": {
+    "_postman_id": "e8d4f2a1-7b34-4b88-9c6d-1a2b3c4d5e6f",
+    "name": "API REST - Gestión de Vehículos (Full Stack)",
+    "description": "Colección de pruebas completa para la API REST de Gestión de Vehículos.\n\nIncluye:\n- Casos exitosos para todas las operaciones CRUD (GET, POST, PUT, DELETE)\n- Casos de error y validación (HTTP 400, 404 y 409)\n- Scripts de pruebas automatizadas en Postman (pm.test)\n\nVariable de colección: baseUrl = http://localhost:3000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "vehiculoId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Operaciones CRUD (Casos exitosos)",
+      "item": [
+        {
+          "name": "GET - Verificar estado del servidor (Health)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('La API responde ok = true', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET - Listar todos los vehículos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Devuelve un arreglo en data y el campo total', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    pm.expect(json.total).to.eql(json.data.length);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "POST - Registrar nuevo vehículo (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Devuelve el vehículo recién creado con ID', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "    pm.expect(json.data).to.have.property('id');",
+                  "    pm.expect(json.data.placa).to.eql('PXX-9087');",
+                  "    pm.collectionVariables.set('vehiculoId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"PXX-9087\",\n  \"marca\": \"Nissan\",\n  \"modelo\": \"Sentra\",\n  \"anio\": 2023,\n  \"color\": \"Plateado\",\n  \"precio\": 23500.50,\n  \"estado\": \"Disponible\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "GET - Consultar vehículo por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El ID devuelto coincide con el solicitado', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "    pm.expect(String(json.data.id)).to.eql(pm.collectionVariables.get('vehiculoId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Actualizar vehículo existente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Los campos del vehículo fueron actualizados', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "    pm.expect(json.data.color).to.eql('Negro Perlado');",
+                  "    pm.expect(json.data.precio).to.eql(22800);",
+                  "    pm.expect(json.data.estado).to.eql('Vendido');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"PXX-9087\",\n  \"marca\": \"Nissan\",\n  \"modelo\": \"Sentra Exclusive\",\n  \"anio\": 2023,\n  \"color\": \"Negro Perlado\",\n  \"precio\": 22800.00,\n  \"estado\": \"Vendido\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Eliminar vehículo por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Confirma eliminación del vehículo', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(true);",
+                  "    pm.expect(json.mensaje).to.include('eliminado');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Casos de Error y Validaciones",
+      "item": [
+        {
+          "name": "POST - Error 400 por campos inválidos o faltantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Devuelve arreglo de errores de validación', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(false);",
+                  "    pm.expect(json.errores).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"12345\",\n  \"marca\": \"\",\n  \"modelo\": \"\",\n  \"anio\": 1800,\n  \"color\": \"A\",\n  \"precio\": -500,\n  \"estado\": \"Prestado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "POST - Error 409 por placa duplicada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Indica conflicto por placa repetida', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"PBA-1024\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Yaris\",\n  \"anio\": 2022,\n  \"color\": \"Blanco\",\n  \"precio\": 18900,\n  \"estado\": \"Disponible\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "GET - Error 400 por ID no numérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Respuesta indica error en el ID', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "abc"]
+            }
+          }
+        },
+        {
+          "name": "GET - Error 404 por vehículo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Respuesta indica recurso no encontrado', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.ok).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "99999"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Error 404 al actualizar vehículo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"ZZZ-9999\",\n  \"marca\": \"Honda\",\n  \"modelo\": \"Civic\",\n  \"anio\": 2022,\n  \"color\": \"Gris\",\n  \"precio\": 26000,\n  \"estado\": \"Disponible\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "99999"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Error 404 al eliminar vehículo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código de estado HTTP es 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "99999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
