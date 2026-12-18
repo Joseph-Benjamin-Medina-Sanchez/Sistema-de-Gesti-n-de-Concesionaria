@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX MOTORS | Showroom &amp; Gestión Full Stack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css?v=3.0" />
+</head>
+<body>
+
+  <div id="alertBox" class="toast hidden" role="alert" aria-live="assertive">
+    <span class="toast-indicator"></span>
+    <span id="alertText" class="toast-text"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="container">
+      <nav class="nav-pill" aria-label="Navegación principal">
+        <a href="#heroShowcase" class="brand">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+              <path d="M12 7l5 8.5H7L12 7z" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>APEX MOTORS</strong>
+            <small>FULL STACK SHOWROOM</small>
+          </span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#heroShowcase" class="nav-link active">Destacado</a>
+          <a href="#catalogoSection" class="nav-link">Inventario</a>
+          <a href="#kpiSection" class="nav-link">Métricas</a>
+          <a href="#gestionSection" class="nav-link">Gestión CRUD</a>
+        </div>
+
+        <div class="nav-actions">
+          <div class="api-status" id="apiStatus" aria-live="polite" title="Estado de conexión con API REST y PostgreSQL">
+            <span class="status-dot"></span>
+            <span id="apiStatusText">Conectando...</span>
+          </div>
+          <a href="#gestionSection" class="btn btn-cta" id="btnIrRegistrar">
+            + Registrar vehículo
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section id="heroShowcase" class="hero-section">
+      <div class="hero-ambient" id="heroAmbient" aria-hidden="true"></div>
+      <div class="container hero-container">
+
+        <div class="hero-watermark" id="heroWatermark" aria-hidden="true">SHOWROOM</div>
+
+        <div class="hero-stage">
+
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-line"></span>
+              <span id="heroIdLabel">COLECCIÓN EJECUTIVA</span>
+            </div>
+
+            <h1 class="hero-brand" id="heroMarca">APEX</h1>
+            <p class="hero-model" id="heroModelo">SHOWROOM EDITION</p>
+
+            <div class="hero-meta-row">
+              <span class="estado-badge estado-disponible" id="heroEstadoBadge">Disponible</span>
+              <span class="hero-plate" id="heroPlacaTag">PBA-1024</span>
+            </div>
+
+            <div class="hero-cta-group">
+              <button type="button" class="btn btn-primary" id="btnHeroDetalles">
+                Especificaciones
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnHeroEditar">
+                Editar registro
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-car-frame car-icon-stage car-stage-hero" id="heroIconStage" role="img" aria-label="Ícono del vehículo destacado">
+
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-timeline-wrap">
+          <button type="button" class="timeline-arrow" id="btnHeroPrev" aria-label="Vehículo anterior">
+            &#8592;
+          </button>
+          <div class="hero-timeline" id="heroTimeline" role="tablist" aria-label="Vehículos destacados">
+
+          </div>
+          <button type="button" class="timeline-arrow" id="btnHeroNext" aria-label="Siguiente vehículo">
+            &#8594;
+          </button>
+        </div>
+
+        <div class="hero-specs-bar" aria-label="Especificaciones principales del vehículo destacado">
+          <div class="hero-spec-item">
+            <strong id="specPlaca">---</strong>
+            <span>Matrícula / Placa</span>
+          </div>
+          <div class="hero-spec-item">
+            <strong id="specAnio">----</strong>
+            <span>Año de Fabricación</span>
+          </div>
+          <div class="hero-spec-item">
+            <strong id="specColor">---</strong>
+            <span>Acabado Exterior</span>
+          </div>
+          <div class="hero-spec-item">
+            <strong id="specPrecio">$0.00</strong>
+            <span>Valor Comercial (USD)</span>
+          </div>
+          <div class="hero-spec-item">
+            <strong id="specEstado">---</strong>
+            <span>Estado en Inventario</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kpiSection" class="kpi-section container" aria-label="Resumen del inventario">
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Unidades registradas</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+          <small class="stat-sub">Persistencia en PostgreSQL</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Disponibles</span>
+          <strong class="stat-value stat-green" id="statDisponibles">0</strong>
+          <small class="stat-sub">Entrega inmediata</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Vendidos</span>
+          <strong class="stat-value stat-crimson" id="statVendidos">0</strong>
+          <small class="stat-sub">Operaciones cerradas</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">En mantenimiento</span>
+          <strong class="stat-value stat-amber" id="statMantenimiento">0</strong>
+          <small class="stat-sub">Servicio técnico</small>
+        </article>
+        <article class="stat-card stat-card-highlight">
+          <span class="stat-label">Valor del Showroom</span>
+          <strong class="stat-value" id="statValorTotal">$0.00</strong>
+          <small class="stat-sub">Suma total del inventario</small>
+        </article>
+      </div>
+    </section>
+
+    <section id="catalogoSection" class="catalog-section container">
+      <div class="section-heading">
+        <div>
+          <span class="section-tag">SHOWROOM EN VIVO</span>
+          <h2>Inventario Actual</h2>
+        </div>
+
+        <div class="status-pills" id="statusPills" role="group" aria-label="Filtrar por estado">
+          <button type="button" class="pill-btn active" data-estado="Todos">Todos</button>
+          <button type="button" class="pill-btn" data-estado="Disponible">Disponibles</button>
+          <button type="button" class="pill-btn" data-estado="Vendido">Vendidos</button>
+          <button type="button" class="pill-btn" data-estado="En mantenimiento">Mantenimiento</button>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            id="filtroBuscar"
+            placeholder="Buscar por placa, marca, modelo o color..."
+            aria-label="Buscar vehículos"
+          />
+        </div>
+
+        <div class="brand-chips" id="brandChips" aria-label="Filtrar rápido por marca"></div>
+
+        <div class="toolbar-controls">
+          <select id="filtroEstado" class="sr-select" aria-label="Filtrar por estado">
+            <option value="Todos">Todos los estados</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Vendido">Vendido</option>
+            <option value="En mantenimiento">En mantenimiento</option>
+          </select>
+
+          <select id="ordenSelect" class="control-select" aria-label="Ordenar inventario">
+            <option value="recientes">Orden: Más recientes</option>
+            <option value="precio-desc">Precio: Mayor a menor</option>
+            <option value="precio-asc">Precio: Menor a mayor</option>
+            <option value="anio-desc">Año: Más nuevo</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Cambiar modo de visualización">
+            <button type="button" class="view-btn active" id="btnVistaCards" title="Vista Showroom (Tarjetas)">
+              Showroom
+            </button>
+            <button type="button" class="view-btn" id="btnVistaTabla" title="Vista Tabla Ejecutiva">
+              Tabla
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-icon" id="btnRefrescar" title="Sincronizar con PostgreSQL">
+            &#8635;
+          </button>
+        </div>
+      </div>
+
+      <div id="showroomGrid" class="showroom-grid" aria-live="polite">
+        <div class="empty-state">Cargando catálogo desde PostgreSQL...</div>
+      </div>
+
+      <div id="tableViewWrapper" class="table-card hidden">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Placa</th>
+                <th>Vehículo</th>
+                <th>Año</th>
+                <th>Color</th>
+                <th>Precio</th>
+                <th>Estado</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="vehiculosBody">
+              <tr>
+                <td colspan="8" class="empty-cell">Cargando vehículos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestionSection" class="studio-section container">
+      <div class="section-heading">
+        <div>
+          <span class="section-tag">ADMINISTRACIÓN API REST</span>
+          <h2>Estudio de Registro y Edición</h2>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+
+        <article class="card form-card">
+          <div class="card-header">
+            <h3 id="formTitle">Registrar vehículo</h3>
+            <span class="badge-mode hidden" id="editBadge">Modo edición</span>
+          </div>
+
+          <form id="vehiculoForm" novalidate>
+            <input type="hidden" id="vehiculoId" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="placa">Placa / Matrícula <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="placa"
+                  name="placa"
+                  placeholder="Ej. PBA-1234"
+                  maxlength="8"
+                  autocomplete="off"
+                  required
+                />
+                <small class="hint">Formato: AAA-123 o AAA-1234</small>
+                <span class="error-msg" id="error-placa"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="estado">Estado Operativo <span class="req">*</span></label>
+                <select id="estado" name="estado" required>
+                  <option value="Disponible">Disponible</option>
+                  <option value="Vendido">Vendido</option>
+                  <option value="En mantenimiento">En mantenimiento</option>
+                </select>
+                <small class="hint">Disponibilidad actual en showroom</small>
+                <span class="error-msg" id="error-estado"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="marca">Marca <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="marca"
+                  name="marca"
+                  placeholder="Ej. Porsche, Toyota, BMW"
+                  maxlength="50"
+                  required
+                />
+                <span class="error-msg" id="error-marca"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="modelo">Modelo <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="modelo"
+                  name="modelo"
+                  placeholder="Ej. 911 Turbo S, Corolla"
+                  maxlength="60"
+                  required
+                />
+                <span class="error-msg" id="error-modelo"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="anio">Año de Fabricación <span class="req">*</span></label>
+                <input
+                  type="number"
+                  id="anio"
+                  name="anio"
+                  placeholder="Ej. 2024"
+                  min="1950"
+                  max="2027"
+                  required
+                />
+                <span class="error-msg" id="error-anio"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="precio">Precio Comercial (USD) <span class="req">*</span></label>
+                <input
+                  type="number"
+                  id="precio"
+                  name="precio"
+                  placeholder="Ej. 38500.00"
+                  step="0.01"
+                  min="0.01"
+                  required
+                />
+                <span class="error-msg" id="error-precio"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="color">Acabado Exterior (Color) <span class="req">*</span></label>
+              <input
+                type="text"
+                id="color"
+                name="color"
+                placeholder="Ej. Rojo Carmesí, Negro Obsidiana, Blanco Perlado"
+                maxlength="30"
+                required
+              />
+              <div class="color-presets" aria-label="Sugerencias rápidas de color">
+                <button type="button" class="color-chip" data-color="Rojo" title="Rojo">
+                  <span style="background:#ef4444"></span>Rojo
+                </button>
+                <button type="button" class="color-chip" data-color="Negro" title="Negro">
+                  <span style="background:#1e293b"></span>Negro
+                </button>
+                <button type="button" class="color-chip" data-color="Blanco" title="Blanco">
+                  <span style="background:#f8fafc"></span>Blanco
+                </button>
+                <button type="button" class="color-chip" data-color="Gris" title="Gris">
+                  <span style="background:#94a3b8"></span>Gris
+                </button>
+                <button type="button" class="color-chip" data-color="Azul" title="Azul">
+                  <span style="background:#3b82f6"></span>Azul
+                </button>
+              </div>
+              <span class="error-msg" id="error-color"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btnSubmit">
+                Guardar vehículo
+              </button>
+              <button type="button" class="btn btn-secondary" id="btnCancelar">
+                Limpiar
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <aside class="card preview-panel" aria-label="Previsualización en tiempo real">
+          <div class="preview-header">
+            <span class="section-tag">LIVE CONFIGURATOR</span>
+            <h4>Vista Previa de Tarjeta</h4>
+          </div>
+
+          <div class="vehicle-card preview-vehicle-card">
+            <div class="vehicle-media">
+              <span class="estado-badge estado-disponible" id="previewEstado">Disponible</span>
+              <span class="placa-tag" id="previewPlaca">AAA-0000</span>
+              <div class="car-icon-stage car-stage-card" id="previewIconStage" aria-hidden="true"></div>
+            </div>
+            <div class="vehicle-body">
+              <div class="vehicle-title-row">
+                <div>
+                  <h4 class="vehicle-name" id="previewTitulo">Marca Modelo</h4>
+                  <span class="vehicle-segment" id="previewSegmento">Configuración en tiempo real</span>
+                </div>
+                <strong class="vehicle-price" id="previewPrecio">$0.00</strong>
+              </div>
+              <div class="vehicle-specs-mini">
+                <span id="previewAnio">Año ----</span>
+                <span>&bull;</span>
+                <span id="previewColor">Color ---</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tech-spec-box">
+            <h5>Resumen de Transacción HTTP</h5>
+            <div class="tech-row">
+              <span>Método REST</span>
+              <strong id="previewMetodo" class="accent-text">POST /api/vehiculos</strong>
+            </div>
+            <div class="tech-row">
+              <span>Formato de carga</span>
+              <strong>application/json</strong>
+            </div>
+            <div class="tech-row">
+              <span>Motor Relacional</span>
+              <strong>PostgreSQL 16 (Docker Volume)</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div
+    id="detailModal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailTitle"
+  >
+    <div class="modal detail-modal">
+      <button type="button" class="modal-close" id="btnCloseDetail" aria-label="Cerrar ficha">&times;</button>
+      <div class="detail-grid">
+        <div class="detail-visual">
+          <div class="car-icon-stage car-stage-detail" id="detailIconStage" aria-hidden="true"></div>
+          <div class="detail-badges">
+            <span class="estado-badge" id="detailEstadoBadge">Disponible</span>
+            <span class="placa-tag" id="detailPlacaTag">PBA-1024</span>
+          </div>
+        </div>
+
+        <div class="detail-specs">
+          <span class="section-tag">FICHA TÉCNICA OFICIAL</span>
+          <h3 id="detailTitle">Vehículo</h3>
+          <p class="detail-price" id="detailPrecio">$0.00</p>
+
+          <dl class="spec-list">
+            <div class="spec-row">
+              <dt>ID de Registro (PK)</dt>
+              <dd id="detailId">#1</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Matrícula Única</dt>
+              <dd id="detailPlaca">PBA-1024</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Fabricante / Marca</dt>
+              <dd id="detailMarca">Toyota</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Línea / Modelo</dt>
+              <dd id="detailModelo">Corolla</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Año Modelo</dt>
+              <dd id="detailAnio">2022</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Acabado Exterior</dt>
+              <dd id="detailColor">Blanco</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Fecha de Alta (BD)</dt>
+              <dd id="detailFecha">---</dd>
+            </div>
+          </dl>
+
+          <div class="detail-actions">
+            <button type="button" class="btn btn-primary" id="btnDetailEdit">Editar vehículo</button>
+            <button type="button" class="btn btn-danger" id="btnDetailDelete">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="deleteModal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal confirm-modal">
+      <span class="section-tag">CONFIRMACIÓN DE BAJA</span>
+      <h3 id="modalTitle">Eliminar vehículo del inventario</h3>
+      <p id="modalMessage">¿Seguro que deseas eliminar este vehículo?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCancelDelete">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Eliminar definitivamente</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>APEX MOTORS &middot; Full Stack Showroom</strong>
+        <p>Arquitectura en Contenedores Docker &middot; Nginx + Node.js/Express + PostgreSQL 16</p>
+      </div>
+      <span class="footer-authors">Joseph Medina &middot; Cesar Vargas &middot; Sais Pastor</span>
+    </div>
+  </footer>
+
+  <script src="js/app.js?v=3.0"></script>
+</body>
+</html>
